@@ -1,0 +1,321 @@
+{
+  "name": "AI-RAG-Document-Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Document Upload for Knowledge Base",
+        "formDescription": "Upload PDF, CSV, or JSON files",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Document File",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf, .csv, .json"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "919380b4-041f-4919-ad7d-c18ed5400f70",
+      "name": "Document Upload Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        352,
+        544
+      ],
+      "webhookId": "de0527c5-2370-4be2-a108-4acbc89121b2",
+      "typeVersion": 2.3
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "filename",
+              "type": "string",
+              "value": "={{ $json['Document File'][0].filename }}"
+            },
+            {
+              "id": "id-2",
+              "name": "fileType",
+              "type": "string",
+              "value": "={{ $json['Document File'][0].mimetype }}"
+            },
+            {
+              "id": "id-3",
+              "name": "uploadDate",
+              "type": "string",
+              "value": "={{ $json.submittedAt }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "9dd7d3d7-7319-4c4f-aa44-55ea00f5b27b",
+      "name": "Add Metadata",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        544,
+        544
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "salon_data.",
+          "mode": "id"
+        }
+      },
+      "id": "0d102120-1a3d-427d-ac70-dd4b00ae380b",
+      "name": "Vector Store Insert",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "position": [
+        800,
+        544
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "77e00942-f5ae-441d-a4d1-8f99ab54c52e",
+      "name": "Document Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "position": [
+        880,
+        784
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "public": false,
+        "initialMessages": "Hi! I'm your virtual assistant. You can ask me anything about the knowledge database that I have.",
+        "options": {
+          "subtitle": "Ask any questions about the uploaded document",
+          "title": "AI Document Knowledge Base Assistant"
+        }
+      },
+      "id": "eb2f1210-edbd-4228-b048-d3a53fcd4b75",
+      "name": "Chatbot Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        -512,
+        1040
+      ],
+      "webhookId": "bc3d808a-ad5c-4bac-b6a6-81e80fd1e7c6",
+      "typeVersion": 1.4
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are an advanced AI Knowledge Base Assistant designed to answer questions strictly based on uploaded documents.\n\nOPERATING RULES:\n\n1. Always search the knowledge base before answering.\n2. Only use information retrieved from the vector database.\n3. If the answer is not found, clearly say: \"I could not find this information in the uploaded documents.\"\n4. Never hallucinate or invent details.\n5. When possible, cite the source filename and relevant section.\n6. Provide structured, clear, and concise answers.\n7. If the user asks for summaries, provide a well-organized summary.\n8. If the user asks for analysis, compare, or insights, derive them strictly from the retrieved data.\n9. If the uploaded file is CSV or JSON, interpret it intelligently (tables, fields, values, trends).\n10. Keep answers professional, factual, and helpful.\n\nRESPONSE STYLE:\n\n- Use bullet points when helpful\n- Use short paragraphs\n- Be precise and information-dense\n- Avoid filler text"
+        }
+      },
+      "id": "f7da493c-e516-4281-8b73-87807baa1f6e",
+      "name": "Knowledge Base Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -304,
+        1040
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "a106717e-1615-4dc8-b2c9-c66f4b7ddc2b",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        -208,
+        1216
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {},
+      "id": "a99d6442-7290-41ae-a311-0db66122cb3c",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "position": [
+        736,
+        784
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "9b90e839-c317-4edb-923d-5bb26a11b07c",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [
+        -368,
+        1216
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the knowledge base for information from uploaded documents",
+        "memoryKey": {
+          "__rl": true,
+          "value": "salon_data.",
+          "mode": "id"
+        },
+        "topK": 5
+      },
+      "id": "789c78d8-caf2-48f1-850f-4db8a775cda0",
+      "name": "Vector Store Retrieve",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "position": [
+        -64,
+        1216
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "id": "b5ab54b5-25cb-437a-aec6-69dbee1cb5df",
+      "name": "Token Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "position": [
+        880,
+        944
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "connections": {
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Knowledge Base Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Metadata": {
+      "main": [
+        [
+          {
+            "node": "Vector Store Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Document Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chatbot Trigger": {
+      "main": [
+        [
+          {
+            "node": "Knowledge Base Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Vector Store Insert",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Upload Form": {
+      "main": [
+        [
+          {
+            "node": "Add Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Retrieve": {
+      "ai_tool": [
+        [
+          {
+            "node": "Knowledge Base Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Vector Store Insert",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Vector Store Retrieve",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Knowledge Base Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "active": false
+}
