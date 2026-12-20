@@ -1,5 +1,5 @@
 {
-  "name": "AI-RAG-Document-Assistant",
+  "name": "AI RAG Document Assistant",
   "nodes": [
     {
       "parameters": {
@@ -25,7 +25,6 @@
         352,
         544
       ],
-      "webhookId": "de0527c5-2370-4be2-a108-4acbc89121b2",
       "typeVersion": 2.3
     },
     {
@@ -69,7 +68,7 @@
         "mode": "insert",
         "memoryKey": {
           "__rl": true,
-          "value": "salon_data.",
+          "value": "rukho_document_knowledge_base",
           "mode": "id"
         }
       },
@@ -113,7 +112,6 @@
         -512,
         1040
       ],
-      "webhookId": "bc3d808a-ad5c-4bac-b6a6-81e80fd1e7c6",
       "typeVersion": 1.4
     },
     {
@@ -177,7 +175,7 @@
         "toolDescription": "Search the knowledge base for information from uploaded documents",
         "memoryKey": {
           "__rl": true,
-          "value": "salon_data.",
+          "value": "rukho_document_knowledge_base",
           "mode": "id"
         },
         "topK": 5
@@ -197,7 +195,7 @@
         "options": {}
       },
       "id": "b5ab54b5-25cb-437a-aec6-69dbee1cb5df",
-      "name": "Token Splitter",
+      "name": "Recursive Text Splitter",
       "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
       "position": [
         880,
@@ -229,7 +227,7 @@
         ]
       ]
     },
-    "Token Splitter": {
+    "Recursive Text Splitter": {
       "ai_textSplitter": [
         [
           {
@@ -312,10 +310,10 @@
       ]
     }
   },
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
-  },
-  "active": false
+  }
 }
