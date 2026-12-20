@@ -29,6 +29,8 @@ flowchart LR
 
 ## Design and limits
 
+For a second test, put an instruction to ignore the question in a fictional document. Check that the agent still answers from the relevant passage. Inspect retrieved text to verify citations. Prompt rules alone do not guarantee correct answers.
+
 The recursive splitter uses a 200-character overlap. The retriever requests up to five matches. The prompt asks the agent to use retrieved material and cite filenames and sections when available. Check the original document for important answers.
 
 The in-memory index can disappear after a restart. Re-upload the sample if that happens. A memory key does not provide user isolation. Keep the upload form and chat private, and only use documents you are permitted to process with Gemini. The sample is fictional and contains no client data.
